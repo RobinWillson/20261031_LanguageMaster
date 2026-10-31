@@ -119,7 +119,7 @@ export async function renderReview(container, navigateTo, params = {}) {
                   </div>
                 ` : ''}
 
-                ${currentCard.notes ? `
+                ${currentCard.notes && !currentCard.notes.startsWith('來源') ? `
                   <div style="margin-top: 0.75rem; font-size: 0.78rem; color: var(--text-muted); text-align: left; overflow-wrap: break-word;">
                     ${currentCard.notes}
                   </div>
@@ -144,28 +144,18 @@ export async function renderReview(container, navigateTo, params = {}) {
   }
 
   function renderRatingButtons(card) {
-    const previews = previewIntervals(card, Date.now());
-
     return `
       <button class="rating-btn again" data-rating="1">
-        <span class="time-preview">${previews[1].label}</span>
-        <span class="rating-label">重來 AGAIN</span>
-        <span class="key-hint">[ 1 ]</span>
+        <span class="rating-label">1. 重來</span>
       </button>
       <button class="rating-btn hard" data-rating="2">
-        <span class="time-preview">${previews[2].label}</span>
-        <span class="rating-label">困難 HARD</span>
-        <span class="key-hint">[ 2 ]</span>
+        <span class="rating-label">2. 困難</span>
       </button>
       <button class="rating-btn good" data-rating="3">
-        <span class="time-preview">${previews[3].label}</span>
-        <span class="rating-label">良好 GOOD</span>
-        <span class="key-hint">[ 3 ]</span>
+        <span class="rating-label">3. 良好</span>
       </button>
       <button class="rating-btn easy" data-rating="4">
-        <span class="time-preview">${previews[4].label}</span>
-        <span class="rating-label">容易 EASY</span>
-        <span class="key-hint">[ 4 ]</span>
+        <span class="rating-label">4. 容易</span>
       </button>
     `;
   }

@@ -106,7 +106,7 @@ export const CardRepo = {
       phonetic: d.phonetic || '',
       pos: d.pos || '',
       examples: d.examples || [],
-      notes: d.notes || (d.pair ? `來源：${d.pair}` : ''),
+      notes: d.notes || '',
       tags: d.tags || [...defaultTags],
       createdAt: now + index,
       updatedAt: now + index,
