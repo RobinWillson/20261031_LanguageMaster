@@ -6,34 +6,34 @@ export async function renderImport(container, navigateTo) {
   const decks = await DeckRepo.getAllDecks();
 
   container.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 960px; margin: 0 auto; width: 100%;">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem; max-width: 900px; margin: 0 auto; width: 100%;">
       <div class="mecha-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>Google 翻譯 CSV 極速匯入模組</span>
-            <span class="eng-tag">CSV BATCH INGESTION</span>
+            <span>Google 翻譯 CSV 快速匯入</span>
+            <span class="eng-tag">CSV IMPORT</span>
           </div>
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--particle-cyan);">
+          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;">
             AUTO-DETECTION / RFC-4180
           </div>
         </div>
 
         <div style="margin-bottom: 1.25rem;">
-          <label style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; display: block;">
-            指定匯入作戰卡組 (TARGET SQUADRON)
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.35rem; display: block;">
+            指定匯入卡組 / TARGET DECK
           </label>
-          <select id="import-deck-select" class="mecha-select" style="max-width: 400px;">
+          <select id="import-deck-select" class="mecha-select" style="max-width: 360px;">
             ${decks.map((d) => `<option value="${d.id}" ${d.isDefault ? 'selected' : ''}>${d.name}</option>`).join('')}
           </select>
         </div>
 
         <!-- Drag & Drop Zone -->
-        <div id="drop-zone" style="border: 2px dashed var(--border-bright); background: rgba(12, 20, 36, 0.6); padding: 3rem 2rem; text-align: center; clip-path: var(--chamfer-clip); cursor: pointer; transition: all 0.2s ease;">
-          <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📂</div>
-          <div style="font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+        <div id="drop-zone" style="border: 2px dashed var(--border-bright); background: var(--bg-panel-soft); padding: 2.5rem 1.25rem; text-align: center; clip-path: var(--chamfer-clip); cursor: pointer; transition: all 0.2s ease;">
+          <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">📂</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
             拖放 Google 翻譯匯出之 CSV 檔案至此
           </div>
-          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
             或點擊瀏覽電腦中的檔案（亦支援標準雙欄 Front,Back CSV）
           </div>
           <input type="file" id="file-input" accept=".csv,.tsv,.txt" style="display: none;" />
@@ -43,41 +43,42 @@ export async function renderImport(container, navigateTo) {
         </div>
       </div>
 
-      <!-- Preview & Ingestion Staging Area -->
+      <!-- Preview Staging Area -->
       <div id="import-preview-panel" class="mecha-panel" style="display: none;">
         <div class="panel-header">
           <div class="panel-title">
             <span>資料解析預覽與重複審查</span>
-            <span class="eng-tag">TELEMETRY PREVIEW</span>
+            <span class="eng-tag">PREVIEW</span>
           </div>
-          <div id="preview-stats" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--particle-cyan);"></div>
+          <div id="preview-stats" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;"></div>
         </div>
 
-        <div style="max-height: 380px; overflow-y: auto; border: 1px solid var(--border-line); margin-bottom: 1.5rem;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <!-- Responsive Table Container -->
+        <div class="table-responsive-wrapper" style="max-height: 360px; margin-bottom: 1.25rem;">
+          <table style="width: 100%; min-width: 500px; border-collapse: collapse; font-size: 0.82rem;">
             <thead>
-              <tr style="background: var(--bg-cockpit); color: var(--text-muted); text-align: left; font-family: var(--font-mono); border-bottom: 1px solid var(--border-line);">
-                <th style="padding: 0.6rem 0.8rem; width: 60px;">#</th>
-                <th style="padding: 0.6rem 0.8rem;">單字 / FRONT</th>
-                <th style="padding: 0.6rem 0.8rem;">釋義 / BACK</th>
-                <th style="padding: 0.6rem 0.8rem; width: 140px;">語言配對 / PAIR</th>
-                <th style="padding: 0.6rem 0.8rem; width: 100px;">狀態 / STATUS</th>
+              <tr style="background: var(--bg-panel-soft); color: var(--text-muted); text-align: left; font-family: var(--font-mono); border-bottom: 1px solid var(--border-line);">
+                <th style="padding: 0.5rem 0.75rem; width: 45px;">#</th>
+                <th style="padding: 0.5rem 0.75rem;">單字 / FRONT</th>
+                <th style="padding: 0.5rem 0.75rem;">釋義 / BACK</th>
+                <th style="padding: 0.5rem 0.75rem; width: 130px;">語言配對 / PAIR</th>
+                <th style="padding: 0.5rem 0.75rem; width: 95px;">狀態 / STATUS</th>
               </tr>
             </thead>
             <tbody id="preview-tbody"></tbody>
           </table>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-          <div style="font-size: 0.8rem; color: var(--text-dim); font-family: var(--font-mono);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">
             * 預設自動略過已在庫存中的重複單字
           </div>
-          <div style="display: flex; gap: 1rem;">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <button id="btn-cancel-import" class="mecha-btn">
               取消 / CANCEL
             </button>
-            <button id="btn-confirm-import" class="mecha-btn btn-primary" style="padding: 0.75rem 2rem;">
-              🚀 確認匯入至卡組 / INGEST NOW
+            <button id="btn-confirm-import" class="mecha-btn btn-primary" style="padding: 0.65rem 1.6rem;">
+              🚀 確認匯入至卡組 / IMPORT NOW
             </button>
           </div>
         </div>
@@ -98,19 +99,19 @@ export async function renderImport(container, navigateTo) {
 
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
-    dropZone.style.borderColor = 'var(--particle-cyan)';
-    dropZone.style.background = 'rgba(0, 136, 255, 0.1)';
+    dropZone.style.borderColor = 'var(--beam-blue)';
+    dropZone.style.background = 'var(--beam-blue-soft)';
   });
 
   dropZone.addEventListener('dragleave', () => {
     dropZone.style.borderColor = 'var(--border-bright)';
-    dropZone.style.background = 'rgba(12, 20, 36, 0.6)';
+    dropZone.style.background = 'var(--bg-panel-soft)';
   });
 
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.style.borderColor = 'var(--border-bright)';
-    dropZone.style.background = 'rgba(12, 20, 36, 0.6)';
+    dropZone.style.background = 'var(--bg-panel-soft)';
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFile(e.dataTransfer.files[0]);
     }
@@ -127,7 +128,6 @@ export async function renderImport(container, navigateTo) {
     const text = await file.text();
     const result = parseVocabularyFile(text);
 
-    // Get existing cards in target deck for duplicate checking
     const targetDeckId = container.querySelector('#import-deck-select').value;
     const existingCards = await CardRepo.getCardsByDeck(targetDeckId);
     const existingKeys = new Set(existingCards.map((c) => frontKey(c.front)));
@@ -152,20 +152,20 @@ export async function renderImport(container, navigateTo) {
 
     const sample = drafts.slice(0, 50);
     tbody.innerHTML = sample.map((d, index) => {
-      let statusBadge = '<span style="color: var(--rating-good);">可匯入 READY</span>';
+      let statusBadge = '<span style="color: var(--rating-good); font-weight: 600;">可匯入 READY</span>';
       if (d.duplicate === 'existing') {
-        statusBadge = '<span style="color: var(--rating-again);">庫存已存在 EXIST</span>';
+        statusBadge = '<span style="color: var(--rating-again); font-weight: 600;">已存在 EXIST</span>';
       } else if (d.duplicate === 'file') {
-        statusBadge = '<span style="color: var(--rating-hard);">檔案內重複 DUP</span>';
+        statusBadge = '<span style="color: var(--rating-hard); font-weight: 600;">重複 DUP</span>';
       }
 
       return `
-        <tr style="border-bottom: 1px solid rgba(28,49,86,0.3); background: ${d.duplicate ? 'rgba(255,42,109,0.05)' : 'transparent'};">
-          <td style="padding: 0.5rem 0.8rem; font-family: var(--font-mono); color: var(--text-dim);">${index + 1}</td>
-          <td style="padding: 0.5rem 0.8rem; font-weight: 600; color: var(--text-main);">${d.front}</td>
-          <td style="padding: 0.5rem 0.8rem; color: var(--text-muted);">${d.back}</td>
-          <td style="padding: 0.5rem 0.8rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue);">${d.pair || 'EN → ZH'}</td>
-          <td style="padding: 0.5rem 0.8rem; font-family: var(--font-mono); font-size: 0.75rem;">${statusBadge}</td>
+        <tr style="border-bottom: 1px solid var(--border-line); background: ${d.duplicate ? 'var(--rating-again-bg)' : 'transparent'};">
+          <td style="padding: 0.45rem 0.75rem; font-family: var(--font-mono); color: var(--text-dim);">${index + 1}</td>
+          <td style="padding: 0.45rem 0.75rem; font-weight: 600; color: var(--text-main); word-break: break-word;">${d.front}</td>
+          <td style="padding: 0.45rem 0.75rem; color: var(--text-muted); word-break: break-word;">${d.back}</td>
+          <td style="padding: 0.45rem 0.75rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--beam-blue);">${d.pair || 'EN → ZH'}</td>
+          <td style="padding: 0.45rem 0.75rem; font-family: var(--font-mono); font-size: 0.72rem;">${statusBadge}</td>
         </tr>
       `;
     }).join('');
@@ -190,7 +190,7 @@ export async function renderImport(container, navigateTo) {
 
     SoundFX.victory();
     const created = await CardRepo.bulkCreateCards(targetDeckId, importable, ['GoogleTranslateImport']);
-    alert(`🎉 成功匯入 ${created.length} 筆單字卡至指定卡組！`);
+    alert(`🎉 成功匯入 ${created.length} 筆單字卡至卡組！`);
     navigateTo('dashboard');
   });
 }

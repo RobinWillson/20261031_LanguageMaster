@@ -18,7 +18,7 @@ export async function renderReview(container, navigateTo, params = {}) {
   const autoPronounce = await getSetting('autoPronounce', true);
 
   let cards = [];
-  let deckName = '所有卡組 / ALL SQUADRONS';
+  let deckName = '所有卡組 / ALL DECKS';
   if (deckId) {
     cards = await CardRepo.getCardsByDeck(deckId);
     const deck = (await DeckRepo.getAllDecks()).find((d) => d.id === deckId);
@@ -51,20 +51,22 @@ export async function renderReview(container, navigateTo, params = {}) {
     const progressPercent = initialTotal > 0 ? Math.min(100, Math.round((reviewedInSession / initialTotal) * 100)) : 100;
 
     container.innerHTML = `
-      <div style="display: flex; flex-direction: column; align-items: center; max-width: 760px; margin: 0 auto; width: 100%;">
-        <!-- Tactical Session Bar -->
-        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-          <div style="display: flex; align-items: center; gap: 0.6rem;">
+      <div style="display: flex; flex-direction: column; align-items: center; max-width: 720px; margin: 0 auto; width: 100%;">
+        <!-- Session Header Bar -->
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
             <button id="btn-exit-review" class="mecha-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
               ✕ 退出 / EXIT
             </button>
-            <span style="font-family: var(--font-display); font-size: 0.9rem; color: var(--text-muted);">${deckName}</span>
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">
+              ${deckName}
+            </span>
           </div>
 
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; display: flex; gap: 0.8rem;">
-            <span style="color: var(--rating-again);">${queue.learning.length} 重學</span>
-            <span style="color: var(--rating-good);">${queue.review.length} 複習</span>
-            <span style="color: var(--beam-blue);">${queue.fresh.length} 新詞</span>
+          <div style="font-family: var(--font-mono); font-size: 0.75rem; display: flex; gap: 0.6rem;">
+            <span style="color: var(--rating-again); font-weight: 700;">${queue.learning.length} 重學</span>
+            <span style="color: var(--rating-good); font-weight: 700;">${queue.review.length} 複習</span>
+            <span style="color: var(--beam-blue); font-weight: 700;">${queue.fresh.length} 新詞</span>
           </div>
         </div>
 
@@ -80,35 +82,35 @@ export async function renderReview(container, navigateTo, params = {}) {
             <div class="flashcard-face front">
               <div class="card-hud-corner">
                 <span class="deck-badge">${currentCard.frontLang.toUpperCase()} TARGET</span>
-                <span>STATE: ${currentCard.state.toUpperCase()}</span>
+                <span>STATUS: ${currentCard.state.toUpperCase()}</span>
               </div>
 
               <div class="card-center-content">
                 <div class="card-front-word">${currentCard.front}</div>
                 ${currentCard.phonetic ? `<div class="card-phonetic">${currentCard.phonetic}</div>` : ''}
-                <button id="btn-audio-front" class="mecha-btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem; margin-top: 0.5rem;">
-                  🔊 語音發音 / LISTEN
+                <button id="btn-audio-front" class="mecha-btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-top: 0.5rem;">
+                  🔊 語音朗讀
                 </button>
               </div>
 
               <div class="card-hud-hint">
-                [ 點擊卡片 或 按 SPACE 翻轉至背面 ]
+                [ 點擊卡片 或 按空白鍵 翻轉 ]
               </div>
             </div>
 
             <!-- Back Face -->
             <div class="flashcard-face back">
               <div class="card-hud-corner">
-                <span class="deck-badge">${currentCard.backLang.toUpperCase()} DECODE</span>
-                <span>INTERVAL: ${currentCard.interval}d | EASE: ${currentCard.ease}</span>
+                <span class="deck-badge">${currentCard.backLang.toUpperCase()} TRANSLATION</span>
+                <span>間隔: ${currentCard.interval}d | 難度: ${currentCard.ease}</span>
               </div>
 
               <div class="card-center-content">
-                <div style="font-size: 1.1rem; color: var(--particle-cyan); font-family: var(--font-display); margin-bottom: 0.3rem;">
+                <div style="font-size: 1.05rem; color: var(--beam-blue); font-weight: 700; margin-bottom: 0.25rem; overflow-wrap: anywhere; word-break: break-word;">
                   ${currentCard.front}
                 </div>
                 <div class="card-back-translation">${currentCard.back}</div>
-                ${currentCard.pos ? `<div style="font-size: 0.85rem; color: var(--beam-blue); font-family: var(--font-mono); margin-bottom: 0.5rem;">[ ${currentCard.pos} ]</div>` : ''}
+                ${currentCard.pos ? `<div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 0.5rem;">[ ${currentCard.pos} ]</div>` : ''}
 
                 ${currentCard.examples && currentCard.examples.length > 0 ? `
                   <div class="card-example-box">
@@ -118,14 +120,14 @@ export async function renderReview(container, navigateTo, params = {}) {
                 ` : ''}
 
                 ${currentCard.notes ? `
-                  <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-dim); text-align: left;">
+                  <div style="margin-top: 0.75rem; font-size: 0.78rem; color: var(--text-muted); text-align: left; overflow-wrap: break-word;">
                     ${currentCard.notes}
                   </div>
                 ` : ''}
               </div>
 
               <div class="card-hud-hint">
-                [ 快捷鍵 1~4 評估記憶程度 ]
+                [ 點擊下方評分 或 鍵盤按鍵 1~4 ]
               </div>
             </div>
           </div>
@@ -189,13 +191,11 @@ export async function renderReview(container, navigateTo, params = {}) {
     await CardRepo.recordReview(currentCard.id, ratingNumber, nextSched, durationMs);
     reviewedInSession++;
 
-    // Remove from current queue bucket and re-insert if still in learning
     removeFromQueue(currentCard.id);
     if (nextSched.state === 'learning' || nextSched.state === 'relearning') {
       queue.learning.push({ ...currentCard, ...nextSched });
     }
 
-    // Pick next card
     currentPick = pickNext(queue, Date.now());
     currentCard = currentPick.card;
 
@@ -250,7 +250,7 @@ export async function renderReview(container, navigateTo, params = {}) {
       if (!isFlipped) {
         flipCard();
       } else {
-        handleRating(Rating.Good); // Space on back defaults to Good
+        handleRating(Rating.Good);
       }
     } else if (e.key === '1' && isFlipped) {
       e.preventDefault();
@@ -280,16 +280,16 @@ export async function renderReview(container, navigateTo, params = {}) {
 
   function renderEmptyState() {
     container.innerHTML = `
-      <div class="mecha-panel" style="text-align: center; max-width: 540px; margin: 3rem auto; padding: 3rem 2rem;">
-        <div style="font-size: 2.8rem; margin-bottom: 1rem;">🛡️</div>
-        <div class="panel-title" style="justify-content: center; margin-bottom: 0.5rem;">
-          今日戰備任務全數達成
+      <div class="mecha-panel" style="text-align: center; max-width: 500px; margin: 3rem auto; padding: 2.5rem 1.5rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🎉</div>
+        <div class="panel-title" style="justify-content: center; margin-bottom: 0.5rem; font-size: 1.2rem;">
+          今日複習進度全數完成
         </div>
-        <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
-          當前沒有待複習或新分配的單字卡。保持節奏，明日再戰！
+        <div style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">
+          目前沒有到期需要複習或新分配的單字卡。保持學習節奏，明天繼續！
         </div>
         <button id="btn-back-dash" class="mecha-btn btn-primary">
-          返回戰術儀表板 / DASHBOARD
+          返回學習首頁 / HOME
         </button>
       </div>
     `;
@@ -303,19 +303,20 @@ export async function renderReview(container, navigateTo, params = {}) {
     cleanup();
     SoundFX.victory();
     container.innerHTML = `
-      <div class="mecha-panel" style="text-align: center; max-width: 580px; margin: 3rem auto; padding: 3.5rem 2rem;">
-        <div style="font-family: var(--font-display); font-size: 3rem; color: var(--particle-cyan); text-shadow: 0 0 20px var(--particle-cyan-glow); margin-bottom: 0.5rem;">
-          MISSION COMPLETE
+      <div class="mecha-panel" style="text-align: center; max-width: 500px; margin: 3rem auto; padding: 2.5rem 1.5rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏆</div>
+        <div class="panel-title" style="justify-content: center; margin-bottom: 0.3rem; font-size: 1.3rem;">
+          複習階段完成
         </div>
-        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--beam-blue); letter-spacing: 2px; margin-bottom: 1.5rem;">
-          本次作戰已達成全部複習目標
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          已完成當前隊列中的所有待複習單字
         </div>
-        <div style="background: rgba(7, 12, 20, 0.6); padding: 1.25rem; clip-path: var(--chamfer-sm-clip); margin-bottom: 2rem;">
-          <div style="font-size: 0.8rem; color: var(--text-dim); font-family: var(--font-mono);">本次完成複習量</div>
-          <div style="font-size: 2.5rem; font-weight: 800; color: var(--rating-good); font-family: var(--font-display);">${reviewedInSession} CARDS</div>
+        <div style="background: var(--bg-panel-soft); padding: 1rem; clip-path: var(--chamfer-sm-clip); margin-bottom: 1.5rem; border: 1px solid var(--border-line);">
+          <div style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">本次複習完成量</div>
+          <div style="font-size: 2.2rem; font-weight: 800; color: var(--beam-blue); font-family: var(--font-display);">${reviewedInSession} CARDS</div>
         </div>
-        <button id="btn-finish-review" class="mecha-btn btn-primary" style="padding: 0.75rem 2rem;">
-          返回戰術儀表板 / RETURN TO BASE
+        <button id="btn-finish-review" class="mecha-btn btn-primary" style="padding: 0.7rem 1.8rem;">
+          返回學習首頁 / HOME
         </button>
       </div>
     `;

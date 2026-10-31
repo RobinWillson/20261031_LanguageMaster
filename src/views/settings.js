@@ -9,70 +9,70 @@ export async function renderSettings(container, navigateTo) {
   const geminiApiKey = await getSetting('geminiApiKey', '');
 
   container.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 800px; margin: 0 auto; width: 100%;">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem; max-width: 760px; margin: 0 auto; width: 100%;">
       <div class="mecha-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>作戰參數設定</span>
-            <span class="eng-tag">SYSTEM PARAMETERS</span>
+            <span>系統參數設定</span>
+            <span class="eng-tag">SETTINGS</span>
           </div>
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--particle-cyan);">
+          <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;">
             LOCAL STORAGE / SECURE
           </div>
         </div>
 
-        <form id="settings-form" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <form id="settings-form" style="display: flex; flex-direction: column; gap: 1.25rem;">
           <!-- Limits -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
             <div>
-              <label style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; display: block;">
-                每日新學單字配額 / DAILY NEW LIMIT
+              <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">
+                每日新詞配額 / DAILY NEW LIMIT
               </label>
               <input type="number" id="setting-new-limit" class="mecha-input" min="1" max="500" value="${dailyNewLimit}" />
-              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">控制每日新派發的單字卡上限</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">控制每日新分配學習的單字量上限</div>
             </div>
             <div>
-              <label style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; display: block;">
-                每日最高複習卡片量 / DAILY REVIEW LIMIT
+              <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">
+                每日最高複習量 / DAILY REVIEW LIMIT
               </label>
               <input type="number" id="setting-review-limit" class="mecha-input" min="1" max="1000" value="${dailyReviewLimit}" />
-              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">控制當日排程到期的最大複習量</div>
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">控制當日排程到期的最大複習量</div>
             </div>
           </div>
 
           <!-- Sound & Audio Toggles -->
-          <div style="border-top: 1px solid rgba(28,49,86,0.6); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
-            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
-              <input type="checkbox" id="setting-sound-effects" ${soundEffects ? 'checked' : ''} style="width: 18px; height: 18px;" />
+          <div style="border-top: 1px solid var(--border-line); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer;">
+              <input type="checkbox" id="setting-sound-effects" ${soundEffects ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px;" />
               <div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">啟用鋼彈機械戰術音效 (Sound FX)</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">使用 Web Audio 即時合成之光束充能、裝甲展開與戰術確認音效</div>
+                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">啟用按鈕與翻卡音效 (Sound FX)</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">使用 Web Audio 合成輕量科技感互動音效</div>
               </div>
             </label>
 
-            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
-              <input type="checkbox" id="setting-auto-pronounce" ${autoPronounce ? 'checked' : ''} style="width: 18px; height: 18px;" />
+            <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer;">
+              <input type="checkbox" id="setting-auto-pronounce" ${autoPronounce ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px;" />
               <div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">翻卡時自動朗讀發音 (Auto-Pronounce)</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">翻轉至背面或正面時自動調用原生語音引擎發音</div>
+                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">翻卡時自動朗讀發音 (Auto-Pronounce)</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">翻轉卡片時自動調用原生瀏覽器語音發音</div>
               </div>
             </label>
           </div>
 
           <!-- Gemini AI Key -->
-          <div style="border-top: 1px solid rgba(28,49,86,0.6); padding-top: 1.25rem;">
-            <label style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; display: block;">
-              Gemini API 金鑰 (選填，啟用更進階的 AI 造句與釋義)
+          <div style="border-top: 1px solid var(--border-line); padding-top: 1rem;">
+            <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">
+              Gemini API 金鑰 (選填，啟用更豐富的 AI 例句與釋義)
             </label>
             <input type="password" id="setting-gemini-key" class="mecha-input" placeholder="AIzaSy..." value="${geminiApiKey}" />
-            <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.35rem;">
+            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.35rem; line-height: 1.4;">
               * 預設已採用免金鑰的 Google 翻譯端點；若填寫自己的 Gemini API Key，將啟用高階 AI 雙語例句與記憶輔助解析。金鑰僅儲存於您本地瀏覽器 IndexedDB 中，絕不上傳第三方伺服器。
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
-            <button type="submit" class="mecha-btn btn-primary" style="padding: 0.75rem 2rem;">
-              💾 儲存作戰設定 / SAVE SETTINGS
+          <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+            <button type="submit" class="mecha-btn btn-primary" style="padding: 0.65rem 1.75rem;">
+              💾 儲存設定 / SAVE SETTINGS
             </button>
           </div>
         </form>

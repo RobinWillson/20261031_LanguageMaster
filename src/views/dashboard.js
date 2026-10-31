@@ -21,84 +21,84 @@ export async function renderDashboard(container, navigateTo) {
   const totalDueToday = dueCount + learningCount + newCount;
 
   container.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-      <!-- Hero Tactical Status Banner -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <!-- Hero Status Banner -->
       <div class="mecha-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>機體戰術狀態儀表板</span>
-            <span class="eng-tag">TACTICAL HUD</span>
+            <span>學習狀態儀表板</span>
+            <span class="eng-tag">OVERVIEW</span>
           </div>
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--particle-cyan);">
-            STATUS: READY // ONLINE
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-          <div style="background: rgba(7, 12, 20, 0.6); padding: 1rem; border-left: 3px solid var(--rating-again); clip-path: var(--chamfer-sm-clip);">
-            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">待複習 / DUE CARDS</div>
-            <div style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-again);">${dueCount}</div>
-          </div>
-          <div style="background: rgba(7, 12, 20, 0.6); padding: 1rem; border-left: 3px solid var(--rating-hard); clip-path: var(--chamfer-sm-clip);">
-            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">學習中 / IN PROGRESS</div>
-            <div style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-hard);">${learningCount}</div>
-          </div>
-          <div style="background: rgba(7, 12, 20, 0.6); padding: 1rem; border-left: 3px solid var(--beam-blue); clip-path: var(--chamfer-sm-clip);">
-            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">今日新詞 / NEW ALLOTMENT</div>
-            <div style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display); color: var(--beam-blue);">${newCount}</div>
-          </div>
-          <div style="background: rgba(7, 12, 20, 0.6); padding: 1rem; border-left: 3px solid var(--rating-good); clip-path: var(--chamfer-sm-clip);">
-            <div style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">庫存總量 / TOTAL ARSENAL</div>
-            <div style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-good);">${allCards.length}</div>
+          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--beam-blue); font-weight: 600;">
+            SYSTEM READY
           </div>
         </div>
 
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-          <button id="btn-start-review" class="mecha-btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1.05rem;" ${totalDueToday === 0 ? 'disabled' : ''}>
-            <span>⚡ 開始複習 / SORTIE (${totalDueToday})</span>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+          <div style="background: var(--bg-panel-soft); padding: 0.9rem; border-left: 3px solid var(--rating-again); clip-path: var(--chamfer-sm-clip);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">待複習 / DUE</div>
+            <div style="font-size: 1.9rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-again);">${dueCount}</div>
+          </div>
+          <div style="background: var(--bg-panel-soft); padding: 0.9rem; border-left: 3px solid var(--rating-hard); clip-path: var(--chamfer-sm-clip);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">學習中 / LEARNING</div>
+            <div style="font-size: 1.9rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-hard);">${learningCount}</div>
+          </div>
+          <div style="background: var(--bg-panel-soft); padding: 0.9rem; border-left: 3px solid var(--beam-blue); clip-path: var(--chamfer-sm-clip);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">今日新詞 / NEW</div>
+            <div style="font-size: 1.9rem; font-weight: 800; font-family: var(--font-display); color: var(--beam-blue);">${newCount}</div>
+          </div>
+          <div style="background: var(--bg-panel-soft); padding: 0.9rem; border-left: 3px solid var(--rating-good); clip-path: var(--chamfer-sm-clip);">
+            <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">總單字量 / TOTAL</div>
+            <div style="font-size: 1.9rem; font-weight: 800; font-family: var(--font-display); color: var(--rating-good);">${allCards.length}</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+          <button id="btn-start-review" class="mecha-btn btn-primary" style="padding: 0.75rem 1.6rem; font-size: 0.95rem;" ${totalDueToday === 0 ? 'disabled' : ''}>
+            <span>⚡ 開始複習 / START REVIEW (${totalDueToday})</span>
           </button>
           <button id="btn-quick-import" class="mecha-btn">
-            <span>📥 匯入 Google 翻譯 CSV / IMPORT</span>
+            <span>📥 匯入 Google 翻譯 CSV</span>
           </button>
           <button id="btn-quick-translate" class="mecha-btn">
-            <span>🌐 即時翻譯 / TRANSLATOR</span>
+            <span>🌐 即時翻譯</span>
           </button>
         </div>
       </div>
 
-      <!-- Squadron Decks List -->
+      <!-- Decks List -->
       <div class="mecha-panel">
         <div class="panel-header">
           <div class="panel-title">
-            <span>作戰卡組編隊</span>
-            <span class="eng-tag">SQUADRON DECKS</span>
+            <span>單字卡組</span>
+            <span class="eng-tag">DECKS</span>
           </div>
-          <button id="btn-create-deck" class="mecha-btn" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;">
-            + 建立新編隊
+          <button id="btn-create-deck" class="mecha-btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            + 建立新卡組
           </button>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.85rem;">
           ${decks.map((deck) => {
             const deckCards = allCards.filter((c) => c.deckId === deck.id);
             const deckQueue = buildQueue(deckCards, { now, newLimit: dailyNewLimit, reviewLimit: dailyReviewLimit });
             const deckDue = deckQueue.review.length + deckQueue.learning.length + deckQueue.fresh.length;
 
             return `
-              <div style="background: var(--bg-cockpit); border: 1px solid var(--border-line); padding: 1.25rem; clip-path: var(--chamfer-sm-clip); display: flex; flex-direction: column; justify-content: space-between;">
+              <div style="background: var(--bg-panel-soft); border: 1px solid var(--border-line); padding: 1rem; clip-path: var(--chamfer-sm-clip); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
-                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
-                    <div style="font-weight: 700; font-family: var(--font-display); font-size: 1rem; color: var(--text-main);">${deck.name}</div>
-                    ${deck.isDefault ? '<span style="font-size: 0.65rem; color: var(--particle-cyan); border: 1px solid var(--particle-cyan); padding: 0.1rem 0.3rem;">DEFAULT</span>' : ''}
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem;">
+                    <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); word-break: break-word;">${deck.name}</div>
+                    ${deck.isDefault ? '<span style="font-size: 0.65rem; color: var(--beam-blue); background: var(--beam-blue-soft); border: 1px solid rgba(0,102,255,0.2); padding: 0.1rem 0.3rem; border-radius: 2px;">預設</span>' : ''}
                   </div>
-                  <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">${deck.description || '戰術單字卡組'}</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.85rem; word-break: break-word;">${deck.description || '日常學習單字卡組'}</div>
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(28,49,86,0.6); padding-top: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-line); padding-top: 0.65rem;">
                   <div style="font-family: var(--font-mono); font-size: 0.75rem;">
-                    <span style="color: var(--rating-again);">${deckQueue.learning.length}</span> /
-                    <span style="color: var(--rating-good);">${deckQueue.review.length}</span> /
-                    <span style="color: var(--beam-blue);">${deckQueue.fresh.length}</span>
+                    <span style="color: var(--rating-again); font-weight: 700;">${deckQueue.learning.length}</span> /
+                    <span style="color: var(--rating-good); font-weight: 700;">${deckQueue.review.length}</span> /
+                    <span style="color: var(--beam-blue); font-weight: 700;">${deckQueue.fresh.length}</span>
                   </div>
                   <button class="mecha-btn btn-deck-review" data-deck-id="${deck.id}" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
                     進入複習 (${deckDue})
@@ -138,7 +138,7 @@ export async function renderDashboard(container, navigateTo) {
 
   container.querySelector('#btn-create-deck')?.addEventListener('click', async () => {
     SoundFX.click();
-    const name = prompt('請輸入新作戰卡組名稱（例如：多益核心字彙 / TOEIC 900）：');
+    const name = prompt('請輸入新卡組名稱（例如：多益核心字彙）：');
     if (name && name.trim()) {
       await DeckRepo.createDeck(name.trim());
       renderDashboard(container, navigateTo);

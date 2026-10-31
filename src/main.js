@@ -20,7 +20,7 @@ const ROUTES = {
 let currentRoute = 'dashboard';
 
 /**
- * Directional View Transition helper (following modern-web-guidance)
+ * Directional View Transition helper
  */
 function navigateWithTransition(updateDOM, direction = 'forward') {
   if (!document.startViewTransition) {
@@ -65,40 +65,40 @@ async function initApp() {
 
   const app = document.querySelector('#app');
   app.innerHTML = `
-    <!-- Tactical Gundam Header -->
+    <!-- Top High-Tech Header -->
     <header class="tactical-header">
       <div class="brand-container">
-        <div class="brand-badge">RX-78</div>
+        <div class="brand-badge">LM</div>
         <div>
           <div class="brand-title">LANGUAGE<span>MASTER</span></div>
-          <div class="brand-sub">TACTICAL SRS SYSTEM // PWA</div>
+          <div class="brand-sub">SPACED REPETITION SYSTEM</div>
         </div>
       </div>
 
       <nav class="nav-cluster">
         <button class="nav-btn active" data-route="dashboard">
-          <span>儀表板</span>
-          <span class="sub-label">HUD</span>
+          <span>學習首頁</span>
+          <span class="sub-label">HOME</span>
         </button>
         <button class="nav-btn" data-route="review">
-          <span>開始複習</span>
-          <span class="sub-label">SORTIE</span>
+          <span>快速複習</span>
+          <span class="sub-label">REVIEW</span>
         </button>
         <button class="nav-btn" data-route="translate">
           <span>即時翻譯</span>
-          <span class="sub-label">DECODE</span>
+          <span class="sub-label">TRANSLATE</span>
         </button>
         <button class="nav-btn" data-route="import">
-          <span>匯入 CSV</span>
-          <span class="sub-label">INGEST</span>
+          <span>批次匯入</span>
+          <span class="sub-label">IMPORT</span>
         </button>
         <button class="nav-btn" data-route="browser">
-          <span>字卡庫</span>
-          <span class="sub-label">ARSENAL</span>
+          <span>單字庫</span>
+          <span class="sub-label">CARDS</span>
         </button>
         <button class="nav-btn" data-route="settings">
-          <span>設定</span>
-          <span class="sub-label">CONFIG</span>
+          <span>系統設定</span>
+          <span class="sub-label">SETTINGS</span>
         </button>
       </nav>
     </header>
