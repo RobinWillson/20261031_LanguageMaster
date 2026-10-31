@@ -1,0 +1,13 @@
+# Temporary files and folders
+tmp/
+tmp.*
+*.tmp
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+dist/
+.env.local
