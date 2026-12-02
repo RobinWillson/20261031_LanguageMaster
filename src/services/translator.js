@@ -63,27 +63,38 @@ export async function fetchDictionaryInfo(word) {
   }
 }
 
+const LANG_DISPLAY = {
+  'zh-TW': '繁體中文',
+  'en': '英文 (English)',
+  'es': '西班牙文 (Español)',
+  'ja': '日文 (日本語)',
+};
+
 /**
  * Gemini-based rich translation and enrichment.
  * If user provided a Gemini API Key in settings, this provides
  * contextual translation, IPA, part of speech, and bilingual examples.
  */
-export async function translateWithGemini(text, apiKey) {
-  const prompt = `You are a linguistic analyzer for a flashcard app. Analyze the following vocabulary or sentence:
+export async function translateWithGemini(text, apiKey, fromLang = 'en', targetLang = 'zh-TW') {
+  const fromName = LANG_DISPLAY[fromLang] || fromLang;
+  const toName = LANG_DISPLAY[targetLang] || targetLang;
+
+  const prompt = `You are a linguistic analyzer for a flashcard app.
+Translate the following vocabulary or sentence from ${fromName} into ${toName}:
 "${text}"
 
 Respond STRICTLY with a valid JSON object matching this schema:
 {
-  "translation": "Traditional Chinese (繁體中文) translation",
-  "phonetic": "IPA phonetic notation, e.g. /ˈkɹaɪsɪs/ (if English)",
+  "translation": "Accurate translation in ${toName}",
+  "phonetic": "IPA phonetic notation, e.g. /ˈkɹaɪsɪs/ or pronunciation guide",
   "pos": "part of speech, e.g. n., v., adj., idiom",
   "examples": [
     {
-      "en": "Authentic example sentence in English",
-      "zh": "Traditional Chinese translation of the example sentence"
+      "en": "Authentic example sentence in the source or target language",
+      "zh": "Translation of the example sentence"
     }
   ],
-  "mnemonic": "Brief memorable mnemonic or etymology tip in Traditional Chinese"
+  "mnemonic": "Brief memorable mnemonic, etymology, or usage tip in Traditional Chinese"
 }`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
@@ -116,14 +127,16 @@ Respond STRICTLY with a valid JSON object matching this schema:
  * Unified translation service:
  * Uses Gemini if API key is configured, otherwise uses Free Google Translate + DictionaryAPI.
  */
-export async function translateAndEnrich(text, targetLang = 'zh-TW') {
+export async function translateAndEnrich(text, fromLang = 'en', targetLang = 'zh-TW') {
   const geminiApiKey = (await getSetting('geminiApiKey', ''))?.trim();
 
   if (geminiApiKey) {
     try {
-      const geminiResult = await translateWithGemini(text, geminiApiKey);
+      const geminiResult = await translateWithGemini(text, geminiApiKey, fromLang, targetLang);
       return {
         sourceText: text,
+        fromLang,
+        targetLang,
         translated: geminiResult.translation,
         phonetic: geminiResult.phonetic || '',
         pos: geminiResult.pos || '',
@@ -137,8 +150,14 @@ export async function translateAndEnrich(text, targetLang = 'zh-TW') {
   }
 
   // Free translation fallback
-  const freeResult = await translateFree(text, 'auto', targetLang);
-  const dictInfo = await fetchDictionaryInfo(text);
+  const freeResult = await translateFree(text, fromLang, targetLang);
+  
+  let dictInfo = null;
+  if (fromLang === 'en') {
+    dictInfo = await fetchDictionaryInfo(text);
+  } else if (targetLang === 'en' && freeResult.translated) {
+    dictInfo = await fetchDictionaryInfo(freeResult.translated);
+  }
 
   const examples = [];
   if (dictInfo?.example) {
@@ -150,11 +169,13 @@ export async function translateAndEnrich(text, targetLang = 'zh-TW') {
 
   return {
     sourceText: text,
+    fromLang,
+    targetLang,
     translated: freeResult.translated,
     phonetic: dictInfo?.phonetic || '',
     pos: dictInfo?.pos || '',
     examples,
-    notes: dictInfo?.definition ? `【英文釋義】${dictInfo.definition}` : '',
-    provider: 'Google Translate',
+    notes: dictInfo?.definition ? `【釋義】${dictInfo.definition}` : '',
+    provider: 'Google 翻譯',
   };
 }

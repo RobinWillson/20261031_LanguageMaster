@@ -18,7 +18,7 @@ export async function renderReview(container, navigateTo, params = {}) {
   const autoPronounce = await getSetting('autoPronounce', true);
 
   let cards = [];
-  let deckName = '所有卡組 / ALL DECKS';
+  let deckName = '所有卡組';
   if (deckId) {
     cards = await CardRepo.getCardsByDeck(deckId);
     const deck = (await DeckRepo.getAllDecks()).find((d) => d.id === deckId);
@@ -50,13 +50,15 @@ export async function renderReview(container, navigateTo, params = {}) {
     const totalRemaining = queue.learning.length + queue.review.length + queue.fresh.length;
     const progressPercent = initialTotal > 0 ? Math.min(100, Math.round((reviewedInSession / initialTotal) * 100)) : 100;
 
+    const stateLabel = currentCard.state === 'review' ? '複習' : currentCard.state === 'learning' ? '學習中' : '新詞';
+
     container.innerHTML = `
       <div style="display: flex; flex-direction: column; align-items: center; max-width: 720px; margin: 0 auto; width: 100%;">
         <!-- Session Header Bar -->
         <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <button id="btn-exit-review" class="mecha-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
-              ✕ 退出 / EXIT
+              ✕ 退出
             </button>
             <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">
               ${deckName}
@@ -81,8 +83,8 @@ export async function renderReview(container, navigateTo, params = {}) {
             <!-- Front Face -->
             <div class="flashcard-face front">
               <div class="card-hud-corner">
-                <span class="deck-badge">${currentCard.frontLang.toUpperCase()} TARGET</span>
-                <span>STATUS: ${currentCard.state.toUpperCase()}</span>
+                <span class="deck-badge">學習單字</span>
+                <span>狀態: ${stateLabel}</span>
               </div>
 
               <div class="card-center-content">
@@ -101,8 +103,8 @@ export async function renderReview(container, navigateTo, params = {}) {
             <!-- Back Face -->
             <div class="flashcard-face back">
               <div class="card-hud-corner">
-                <span class="deck-badge">${currentCard.backLang.toUpperCase()} TRANSLATION</span>
-                <span>間隔: ${currentCard.interval}d | 難度: ${currentCard.ease}</span>
+                <span class="deck-badge">中文釋義</span>
+                <span>複習間隔: ${currentCard.interval} 天 | 難度係數: ${currentCard.ease}</span>
               </div>
 
               <div class="card-center-content">
@@ -279,7 +281,7 @@ export async function renderReview(container, navigateTo, params = {}) {
           目前沒有到期需要複習或新分配的單字卡。保持學習節奏，明天繼續！
         </div>
         <button id="btn-back-dash" class="mecha-btn btn-primary">
-          返回學習首頁 / HOME
+          返回學習首頁
         </button>
       </div>
     `;
@@ -302,11 +304,11 @@ export async function renderReview(container, navigateTo, params = {}) {
           已完成當前隊列中的所有待複習單字
         </div>
         <div style="background: var(--bg-panel-soft); padding: 1rem; clip-path: var(--chamfer-sm-clip); margin-bottom: 1.5rem; border: 1px solid var(--border-line);">
-          <div style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">本次複習完成量</div>
-          <div style="font-size: 2.2rem; font-weight: 800; color: var(--beam-blue); font-family: var(--font-display);">${reviewedInSession} CARDS</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">本次複習完成量</div>
+          <div style="font-size: 2.2rem; font-weight: 800; color: var(--beam-blue); font-family: var(--font-display);">${reviewedInSession} 個單字</div>
         </div>
         <button id="btn-finish-review" class="mecha-btn btn-primary" style="padding: 0.7rem 1.8rem;">
-          返回學習首頁 / HOME
+          返回學習首頁
         </button>
       </div>
     `;

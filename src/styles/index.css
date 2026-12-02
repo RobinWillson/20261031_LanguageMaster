@@ -621,6 +621,164 @@ body::before {
   }
 }
 
+/* Modal Overlay & Dialog */
+.mecha-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 30, 56, 0.45);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeInModal 0.18s ease-out;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mecha-modal-content {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-bright);
+  box-shadow: 0 16px 40px rgba(14, 30, 56, 0.16);
+  clip-path: var(--chamfer-clip);
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mecha-modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 3px;
+  background: var(--beam-blue);
+}
+
+.card-front-link {
+  color: var(--beam-blue);
+  font-weight: 600;
+  font-size: 0.95rem;
+  word-break: break-word;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-block;
+  transition: all 0.15s ease;
+}
+
+.card-front-link:hover {
+  color: var(--beam-blue-hover);
+  text-decoration: underline;
+}
+
+/* Deck Management Tags & Popover */
+.deck-tags-box {
+  background: var(--bg-panel-soft);
+  border: 1px solid var(--border-line);
+  padding: 0.9rem;
+  border-radius: 4px;
+  position: relative;
+  min-height: 85px;
+}
+
+.deck-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding-right: 48px;
+}
+
+.deck-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  background: #ffffff;
+  border: 1.5px solid var(--border-bright);
+  border-left: 3.5px solid var(--beam-blue);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  clip-path: var(--chamfer-sm-clip);
+  box-shadow: 0 1px 4px rgba(14, 30, 56, 0.05);
+  transition: all 0.15s ease;
+}
+
+.deck-tag-pill:hover {
+  border-color: var(--beam-blue);
+  box-shadow: 0 2px 8px var(--beam-blue-soft);
+}
+
+.deck-tag-del-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  line-height: 1;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.deck-tag-del-btn:hover {
+  color: var(--rating-again);
+  background: var(--rating-again-bg);
+}
+
+.deck-picker-popover {
+  position: absolute;
+  right: 0;
+  bottom: 42px;
+  background: #ffffff;
+  border: 1.5px solid var(--beam-blue);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(14, 30, 56, 0.2);
+  min-width: 240px;
+  z-index: 1050;
+  padding: 0.5rem;
+  animation: fadeInModal 0.15s ease-out;
+}
+
+.deck-picker-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  clip-path: var(--chamfer-sm-clip);
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deck-picker-item:hover {
+  background: var(--beam-blue-soft);
+  color: var(--beam-blue);
+  border-color: rgba(0, 102, 255, 0.25);
+}
+
 /* Table Responsive Container */
 .table-responsive-wrapper {
   width: 100%;

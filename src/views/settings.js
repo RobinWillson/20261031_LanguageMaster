@@ -14,10 +14,9 @@ export async function renderSettings(container, navigateTo) {
         <div class="panel-header">
           <div class="panel-title">
             <span>系統參數設定</span>
-            <span class="eng-tag">SETTINGS</span>
           </div>
           <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;">
-            LOCAL STORAGE / SECURE
+            本地安全儲存
           </div>
         </div>
 
@@ -26,14 +25,14 @@ export async function renderSettings(container, navigateTo) {
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
             <div>
               <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">
-                每日新詞配額 / DAILY NEW LIMIT
+                每日新詞配額
               </label>
               <input type="number" id="setting-new-limit" class="mecha-input" min="1" max="500" value="${dailyNewLimit}" />
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">控制每日新分配學習的單字量上限</div>
             </div>
             <div>
               <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.25rem; display: block;">
-                每日最高複習量 / DAILY REVIEW LIMIT
+                每日最高複習量
               </label>
               <input type="number" id="setting-review-limit" class="mecha-input" min="1" max="1000" value="${dailyReviewLimit}" />
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">控制當日排程到期的最大複習量</div>
@@ -45,7 +44,7 @@ export async function renderSettings(container, navigateTo) {
             <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer;">
               <input type="checkbox" id="setting-sound-effects" ${soundEffects ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px;" />
               <div>
-                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">啟用按鈕與翻卡音效 (Sound FX)</div>
+                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">啟用按鈕與翻卡音效</div>
                 <div style="font-size: 0.75rem; color: var(--text-muted);">使用 Web Audio 合成輕量科技感互動音效</div>
               </div>
             </label>
@@ -53,7 +52,7 @@ export async function renderSettings(container, navigateTo) {
             <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer;">
               <input type="checkbox" id="setting-auto-pronounce" ${autoPronounce ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px;" />
               <div>
-                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">翻卡時自動朗讀發音 (Auto-Pronounce)</div>
+                <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-main);">翻卡時自動朗讀發音</div>
                 <div style="font-size: 0.75rem; color: var(--text-muted);">翻轉卡片時自動調用原生瀏覽器語音發音</div>
               </div>
             </label>
@@ -72,7 +71,7 @@ export async function renderSettings(container, navigateTo) {
 
           <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
             <button type="submit" class="mecha-btn btn-primary" style="padding: 0.65rem 1.75rem;">
-              💾 儲存設定 / SAVE SETTINGS
+              💾 儲存設定
             </button>
           </div>
         </form>

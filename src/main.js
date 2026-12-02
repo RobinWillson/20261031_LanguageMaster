@@ -71,34 +71,28 @@ async function initApp() {
         <div class="brand-badge">LM</div>
         <div>
           <div class="brand-title">LANGUAGE<span>MASTER</span></div>
-          <div class="brand-sub">SPACED REPETITION SYSTEM</div>
+          <div class="brand-sub">間隔重複單字記憶系統</div>
         </div>
       </div>
 
       <nav class="nav-cluster">
         <button class="nav-btn active" data-route="dashboard">
           <span>學習首頁</span>
-          <span class="sub-label">HOME</span>
         </button>
         <button class="nav-btn" data-route="review">
           <span>快速複習</span>
-          <span class="sub-label">REVIEW</span>
         </button>
         <button class="nav-btn" data-route="translate">
           <span>即時翻譯</span>
-          <span class="sub-label">TRANSLATE</span>
         </button>
         <button class="nav-btn" data-route="import">
           <span>批次匯入</span>
-          <span class="sub-label">IMPORT</span>
         </button>
         <button class="nav-btn" data-route="browser">
           <span>單字庫</span>
-          <span class="sub-label">CARDS</span>
         </button>
         <button class="nav-btn" data-route="settings">
           <span>系統設定</span>
-          <span class="sub-label">SETTINGS</span>
         </button>
       </nav>
     </header>

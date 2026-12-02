@@ -30,7 +30,7 @@ export async function initializeDatabase() {
     const defaultDeckId = 'deck-default';
     await db.decks.add({
       id: defaultDeckId,
-      name: '預設卡組 / DEFAULT SQUADRON',
+      name: '預設卡組',
       description: '預設字卡收藏與日常複習卡組',
       isDefault: true,
       createdAt: Date.now(),
@@ -46,6 +46,14 @@ export async function initializeDatabase() {
       { key: 'geminiApiKey', value: '' },
     ];
     await db.settings.bulkPut(defaultSettings);
+  } else {
+    // Auto-migrate legacy deck names in existing IndexedDB
+    await db.decks
+      .filter((d) => d.name && (d.name.includes('DEFAULT') || d.name.includes('Default') || d.name.includes('/')))
+      .modify((d) => {
+        d.name = d.name.replace(/\s*\/\s*DEFAULT SQUADRON/i, '').replace(/\s*\/\s*.*$/, '').trim();
+        if (!d.name) d.name = '預設卡組';
+      });
   }
 }
 
@@ -151,6 +159,26 @@ export const CardRepo = {
     return await this.updateCard(id, { is_deleted: true });
   },
 
+  async moveCard(id, targetDeckId) {
+    return await this.updateCard(id, { deckId: targetDeckId });
+  },
+
+  async copyCard(id, targetDeckId, overrides = {}) {
+    const original = await this.getCardById(id);
+    if (!original) throw new Error('找不到該單字卡');
+    return await this.createCard(targetDeckId, {
+      front: overrides.front ?? original.front,
+      back: overrides.back ?? original.back,
+      frontLang: overrides.frontLang ?? (original.frontLang || 'en'),
+      backLang: overrides.backLang ?? (original.backLang || 'zh-TW'),
+      phonetic: overrides.phonetic ?? (original.phonetic || ''),
+      pos: overrides.pos ?? (original.pos || ''),
+      examples: overrides.examples ?? (original.examples ? JSON.parse(JSON.stringify(original.examples)) : []),
+      notes: overrides.notes ?? (original.notes || ''),
+      tags: overrides.tags ?? (original.tags ? [...original.tags] : []),
+    });
+  },
+
   async recordReview(cardId, rating, nextSchedule, durationMs = 0) {
     const now = Date.now();
     await db.transaction('rw', db.cards, db.reviewLogs, async () => {
@@ -185,7 +213,15 @@ export const CardRepo = {
  */
 export const DeckRepo = {
   async getAllDecks() {
-    return await db.decks.toArray();
+    const decks = await db.decks.toArray();
+    for (const d of decks) {
+      if (d.name && (d.name.includes('DEFAULT') || d.name.includes('Default') || d.name.includes('/'))) {
+        d.name = d.name.replace(/\s*\/\s*DEFAULT SQUADRON/i, '').replace(/\s*\/\s*.*$/, '').trim();
+        if (!d.name) d.name = '預設卡組';
+        db.decks.update(d.id, { name: d.name }).catch(() => {});
+      }
+    }
+    return decks;
   },
 
   async getDefaultDeck() {

@@ -11,16 +11,15 @@ export async function renderImport(container, navigateTo) {
         <div class="panel-header">
           <div class="panel-title">
             <span>Google 翻譯 CSV 快速匯入</span>
-            <span class="eng-tag">CSV IMPORT</span>
           </div>
           <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;">
-            AUTO-DETECTION / RFC-4180
+            自動辨識格式
           </div>
         </div>
 
         <div style="margin-bottom: 1.25rem;">
           <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.35rem; display: block;">
-            指定匯入卡組 / TARGET DECK
+            指定匯入卡組
           </label>
           <select id="import-deck-select" class="mecha-select" style="max-width: 360px;">
             ${decks.map((d) => `<option value="${d.id}" ${d.isDefault ? 'selected' : ''}>${d.name}</option>`).join('')}
@@ -38,7 +37,7 @@ export async function renderImport(container, navigateTo) {
           </div>
           <input type="file" id="file-input" accept=".csv,.tsv,.txt" style="display: none;" />
           <button id="btn-browse-file" class="mecha-btn btn-primary" type="button">
-            選擇檔案 / BROWSE FILE
+            選擇檔案
           </button>
         </div>
       </div>
@@ -48,7 +47,6 @@ export async function renderImport(container, navigateTo) {
         <div class="panel-header">
           <div class="panel-title">
             <span>資料解析預覽與重複審查</span>
-            <span class="eng-tag">PREVIEW</span>
           </div>
           <div id="preview-stats" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--beam-blue); font-weight: 600;"></div>
         </div>
@@ -59,10 +57,10 @@ export async function renderImport(container, navigateTo) {
             <thead>
               <tr style="background: var(--bg-panel-soft); color: var(--text-muted); text-align: left; font-family: var(--font-mono); border-bottom: 1px solid var(--border-line);">
                 <th style="padding: 0.5rem 0.75rem; width: 45px;">#</th>
-                <th style="padding: 0.5rem 0.75rem;">單字 / FRONT</th>
-                <th style="padding: 0.5rem 0.75rem;">釋義 / BACK</th>
-                <th style="padding: 0.5rem 0.75rem; width: 130px;">語言配對 / PAIR</th>
-                <th style="padding: 0.5rem 0.75rem; width: 95px;">狀態 / STATUS</th>
+                <th style="padding: 0.5rem 0.75rem;">單字</th>
+                <th style="padding: 0.5rem 0.75rem;">釋義</th>
+                <th style="padding: 0.5rem 0.75rem; width: 130px;">語言配對</th>
+                <th style="padding: 0.5rem 0.75rem; width: 95px;">狀態</th>
               </tr>
             </thead>
             <tbody id="preview-tbody"></tbody>
@@ -75,10 +73,10 @@ export async function renderImport(container, navigateTo) {
           </div>
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
             <button id="btn-cancel-import" class="mecha-btn">
-              取消 / CANCEL
+              取消
             </button>
             <button id="btn-confirm-import" class="mecha-btn btn-primary" style="padding: 0.65rem 1.6rem;">
-              🚀 確認匯入至卡組 / IMPORT NOW
+              🚀 確認匯入至卡組
             </button>
           </div>
         </div>
@@ -152,11 +150,11 @@ export async function renderImport(container, navigateTo) {
 
     const sample = drafts.slice(0, 50);
     tbody.innerHTML = sample.map((d, index) => {
-      let statusBadge = '<span style="color: var(--rating-good); font-weight: 600;">可匯入 READY</span>';
+      let statusBadge = '<span style="color: var(--rating-good); font-weight: 600;">可匯入</span>';
       if (d.duplicate === 'existing') {
-        statusBadge = '<span style="color: var(--rating-again); font-weight: 600;">已存在 EXIST</span>';
+        statusBadge = '<span style="color: var(--rating-again); font-weight: 600;">已在庫存</span>';
       } else if (d.duplicate === 'file') {
-        statusBadge = '<span style="color: var(--rating-hard); font-weight: 600;">重複 DUP</span>';
+        statusBadge = '<span style="color: var(--rating-hard); font-weight: 600;">檔案內重複</span>';
       }
 
       return `
