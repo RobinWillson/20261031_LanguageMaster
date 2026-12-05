@@ -1,0 +1,22 @@
+{
+  "appName": "LanguageMaster",
+  "sidebarTitle": "LanguageMaster Transcript & AI",
+  "tabTranscript": "Transcript",
+  "tabAiChat": "AI Summary & Chat",
+  "tabTools": "Clip & Tools",
+  "btnTranslatePage": "Translate This Page",
+  "btnSelectionTools": "Enable Page Tools",
+  "btnLiveAsr": "Start Local Live ASR",
+  "btnStopAsr": "Stop Live ASR",
+  "btnSignIn": "Sign In",
+  "btnSignOut": "Sign Out",
+  "btnSettings": "Settings",
+  "btnDevPanel": "Dev-Mode Panel",
+  "btnSmartCrop": "9:16 Smart Crop Export",
+  "btnLongScreenshot": "Long Screenshot",
+  "statusNoCaptions": "No captions detected yet. Waiting for track or use Live ASR.",
+  "statusDevMockActive": "Dev-Mode Mock API Active (http://test.com/)",
+  "permBlockedTitle": "Site Access Restricted",
+  "permBlockedDesc": "LanguageMaster needs access to YouTube to display bilingual subtitles.",
+  "permGrantBtn": "Restore Site Access"
+}

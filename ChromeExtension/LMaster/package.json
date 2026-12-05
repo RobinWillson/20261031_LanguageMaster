@@ -1,0 +1,95 @@
+{
+  "name": "languagemaster",
+  "displayName": "LanguageMaster",
+  "version": "1.0.0",
+  "description": "YouTube & Bilibili bilingual subtitles, AI summary, live ASR, and web translation powered by LanguageMaster.",
+  "author": "LanguageMaster Team",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
+    "he": "^1.2.0",
+    "html2canvas-pro": "^1.5.8",
+    "idb": "^8.0.0",
+    "katex": "^0.16.11",
+    "marked": "^15.0.7",
+    "onnxruntime-web": "^1.20.1",
+    "opencc-js": "^1.0.5",
+    "pako": "^2.1.0",
+    "pinyin-pro": "^3.26.0",
+    "plasmo": "0.90.5",
+    "qrcode-generator": "^1.4.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "striptags": "^3.2.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/he": "^1.2.3",
+    "@types/katex": "^0.16.7",
+    "@types/node": "^20.17.0",
+    "@types/pako": "^2.0.3",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.3.3"
+  },
+  "manifest": {
+    "default_locale": "en",
+    "permissions": [
+      "storage",
+      "unlimitedStorage",
+      "scripting",
+      "activeTab",
+      "tabs",
+      "alarms",
+      "contextMenus",
+      "notifications"
+    ],
+    "host_permissions": [
+      "https://www.youtube.com/*",
+      "https://www.bilibili.com/*",
+      "http://test.com/*"
+    ],
+    "optional_host_permissions": [
+      "https://*/*",
+      "http://*/*"
+    ],
+    "externally_connectable": {
+      "matches": [
+        "*://test.com/*",
+        "*://*.test.com/*"
+      ]
+    },
+    "content_security_policy": {
+      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+    },
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "assets/i18n/*.json",
+          "assets/liveasr/*",
+          "assets/liveasr/ort/*",
+          "assets/reading/ja.tsv.gz"
+        ],
+        "matches": [
+          "https://www.youtube.com/*"
+        ]
+      },
+      {
+        "resources": [
+          "assets/i18n/*.json"
+        ],
+        "matches": [
+          "https://www.bilibili.com/*",
+          "http://test.com/*"
+        ]
+      }
+    ]
+  }
+}
