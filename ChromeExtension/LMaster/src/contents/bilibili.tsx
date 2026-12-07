@@ -1,6 +1,6 @@
 /**
  * LanguageMaster Bilibili Assistant Content Script.
- * Mounts bilingual transcript & AI sidebar on Bilibili video pages.
+ * Fetches Bilibili video metadata & CC subtitle tracks and provides AI summary/chat.
  */
 
 import type { PlasmoCSConfig } from "plasmo"
@@ -13,13 +13,41 @@ export const config: PlasmoCSConfig = {
   run_at: "document_idle"
 }
 
+interface BiliSubtitleTrack {
+  lan: string
+  lan_doc: string
+  subtitle_url: string
+}
+
+function getBvid(): string | null {
+  const m = window.location.pathname.match(/\/video\/(BV[\w]+)/i)
+  return m ? m[1] : null
+}
+
 const BilibiliSidebar: React.FC = () => {
   const [i18n, setI18n] = useState<Record<string, string>>({})
+  const [tracks, setTracks] = useState<BiliSubtitleTrack[]>([])
   const [aiReply, setAiReply] = useState<string>("")
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     loadMessages().then(setI18n)
+    const bvid = getBvid()
+    if (!bvid) return
+
+    fetch(`https://api.bilibili.com/x/web-interface/view?bvid=${bvid}`, {
+      credentials: "include"
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        const list = data?.data?.subtitle?.list
+        if (Array.isArray(list)) {
+          setTracks(list)
+        }
+      })
+      .catch(() => {
+        // Non-blocking
+      })
   }, [])
 
   const handleSummarize = () => {
@@ -77,6 +105,13 @@ const BilibiliSidebar: React.FC = () => {
           {loading ? "..." : i18n.tabAiChat || "AI Summary"}
         </button>
       </div>
+
+      {tracks.length > 0 && (
+        <div style={{ fontSize: "12px", color: "#475569", marginBottom: "8px" }}>
+          CC Tracks: {tracks.map((t) => t.lan_doc).join(", ")}
+        </div>
+      )}
+
       {aiReply && (
         <pre
           style={{

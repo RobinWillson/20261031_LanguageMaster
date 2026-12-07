@@ -132,13 +132,21 @@ chrome.notifications.onClicked.addListener(async (notificationId) => {
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return
   if (info.menuItemId === "lm-translate-selection" && info.selectionText) {
-    await chrome.tabs.sendMessage(tab.id, {
-      type: "LM_TRANSLATE_SELECTION",
-      text: info.selectionText
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: (selText: string) => {
+        ;(window as any).__LM_TRANSLATE_SELECTION_TEXT = selText
+      },
+      args: [info.selectionText]
+    })
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ["assets/inject/immersive-translate.js"]
     })
   } else if (info.menuItemId === "lm-translate-page") {
-    await chrome.tabs.sendMessage(tab.id, {
-      type: "LM_TOGGLE_IMMERSIVE_TRANSLATE"
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ["assets/inject/immersive-translate.js"]
     })
   }
 })

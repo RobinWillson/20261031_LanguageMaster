@@ -10,23 +10,6 @@ import { getDevModeConfig, IS_DEV_BUILD, type DevModeConfig } from "~config/devM
 import { loadMessages } from "~utils/i18n"
 import { getAuthState, type LmAuthState } from "~utils/storage"
 
-function injectImmersiveTranslateDOM(targetLang: string): void {
-  const MARK = "data-lm-translated"
-  const paragraphs = Array.from(
-    document.querySelectorAll<HTMLElement>("p, h1, h2, h3, li, blockquote")
-  ).filter((el) => !el.hasAttribute(MARK) && (el.innerText || "").trim().length > 8)
-
-  for (const el of paragraphs.slice(0, 40)) {
-    el.setAttribute(MARK, "1")
-    const badge = document.createElement("div")
-    badge.className = "lm-bilingual-block"
-    badge.style.cssText =
-      "margin-top:4px;padding:4px 8px;border-left:3px solid #2563eb;background:rgba(37,99,235,0.06);font-size:0.92em;color:#1e293b;"
-    badge.textContent = `[${targetLang}] ${(el.innerText || "").trim()}`
-    el.appendChild(badge)
-  }
-}
-
 export default function IndexPopup() {
   const [i18n, setI18n] = useState<Record<string, string>>({})
   const [auth, setAuth] = useState<LmAuthState | null>(null)
@@ -44,12 +27,17 @@ export default function IndexPopup() {
   const handleTranslateActiveTab = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
     if (!tab?.id) return
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: injectImmersiveTranslateDOM,
-      args: ["zh-TW"]
-    })
-    setStatus("Injected on-demand translation")
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["assets/inject/immersive-translate.js"]
+      })
+      setStatus("Toggled on-demand web translation")
+    } catch (err) {
+      setStatus(
+        err instanceof Error ? err.message : "Cannot inject into this page"
+      )
+    }
   }
 
   const handleSignIn = async () => {

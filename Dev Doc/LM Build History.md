@@ -3,9 +3,9 @@
 
 ## 目前狀態
 
-* 已完成基礎架構、核心模組、Dev-Mode 與初次 Plasmo 正式建置驗證
+* 已完成按需網頁翻譯、YouTube 雙語字幕覆蓋層、Live ASR 管線與直播彈幕實作
 * 產物目錄位於 `ChromeExtension/LMaster/build/chrome-mv3-prod/`
-* 後續可接續擴充 Granite 完整推論管線、OKLCH 主題系統與 Bilibili WBI 簽章細節
+* 後續可於 Chrome 載入 `build/chrome-mv3-dev/` 進行端對端功能驗證
 
 ## 已完成段落紀錄
 
@@ -28,10 +28,51 @@
   ### 2026-12-04 Phase 4 & 5 UI 頁面、內容腳本與建置驗證
 
   * 建立 `assets/main/youtube-main-hooks.js` 攔截 timedtext、live_chat 與 MediaSource 音訊
-  * 建立 `src/contents/youtube-app.tsx`（雙語字幕、AI 摘要、Live ASR iframe、SmartCrop 9:16、長截圖）
-  * 建立 `src/contents/bilibili.tsx` 與 `src/contents/ask-ai-paste.ts`
+  * 建立 `src/contents/youtube-app.tsx`、`src/contents/bilibili.tsx` 與 `src/contents/ask-ai-paste.ts`
   * 建立 `src/popup.tsx`（含 `activeTab` 按需翻譯與 Dev-Mode 控制）與 `src/tabs/fix-access.tsx`
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證，產出 `build/chrome-mv3-prod/`
+
+  ### 2026-12-06 Phase 5 進階功能接通（網頁翻譯與 Live ASR / 彈幕）
+
+  * 建立 `assets/inject/immersive-translate.js` 並串接 `popup.tsx` 與右鍵選單
+    - 支援開關切換、Open Shadow DOM 遍歷、`IntersectionObserver` 視口優先批次翻譯
+    - 支援 `lm_translation_cache`（500 筆 LRU 快取）與 Closed Shadow DOM 劃詞翻譯氣泡
+  * 接通 `youtube-app.tsx` 與 `assets/liveasr/frame.js` 雙向 `postMessage` 交握
+    - 新增播放器內雙語字幕覆蓋層 `#lm-subtitle-overlay` 並同步播放時間軸
+    - 接通 `start` / `audio` / `transcript` / `status` 管線與 Dev-Mode 即時模擬字幕翻譯
+    - 整合 `#lm-danmaku-layer` 直播彈幕覆蓋層與 `lm_settings.themeMode`（OKLCH / Win98 主題）
+  * 更新 `bilibili.tsx` 讀取 Bilibili 影片字幕清單並顯示 CC 軌道資訊
+  * 再次通過 `npx tsc --noEmit` 與 `npm run build`（2534 ms 完成）
+
+  ### 2026-12-06 修正 YouTube 雙語逐字稿擷取與 SPA 換片同步
+
+  * 更新 `assets/main/youtube-main-hooks.js` 補強字幕抓取覆蓋率
+    - 同時攔截 `window.fetch` 與 `XMLHttpRequest` 的 `/api/timedtext` 請求
+    - 新增主動擷取邏輯，直接從 `getPlayerResponse()` 或 `ytInitialPlayerResponse` 取得字幕軌並以 `fmt=json3` 下載
+    - 監聽 `yt-navigate-finish` 事件並傳送 `LM_YT_NAVIGATE` 通知隔離世界切換影片
+  * 更新 `src/contents/youtube-app.tsx` 補齊自動雙語翻譯與換片重整
+    - 支援解析 JSON3 與 XML 兩種 YouTube 字幕格式
+    - 取得原文逐字稿後自動分批（每批 25 句）透過 `lm_immersiveTranslate_stream` 翻譯並存入 IndexedDB
+    - 支援點擊逐字稿時間軸直接跳轉播放器時間點，並提供手動 Reload 按鈕
+  * 通過 `npx tsc --noEmit` 與 `npm run build`（1788 ms 完成）
+
+  ### 2026-12-06 實作 YouTube Android InnerTube Path B 字幕擷取
+
+  * 於 `src/contents/youtube-app.tsx` 新增 `fetchCaptionsViaAndroidPlayer` 主動擷取管線
+    - 呼叫 `youtubei/v1/player`（ANDROID Client `21.02.35`）繞過桌面版 Web `pot`（PO Token）空白回應限制
+    - 新增 `pickOriginalCaptionTrack` 依 `audioTracks` 優先鎖定原聲語言手動字幕
+    - 擴充 `parseTimedtextBody` 支援 JSON3、WebVTT（`WEBVTT`）與 XML 三種字幕格式
+  * 通過 `npx tsc --noEmit` 與 `npm run build`（1590 ms 完成）
+
+  ### 2026-12-06 實作 YouTube 逐字藍字高亮（卡拉 OK 時間軸同步）
+
+  * 更新 `src/utils/db.ts` 新增 `WordTiming` 介面與 `SubtitleCue.words` 欄位
+  * 更新 `src/contents/youtube-app.tsx` 實作逐字時間軸與藍字高亮
+    - 解析 JSON3 內建的 `tOffsetMs` 真實逐字時間戳
+    - 無 `tOffsetMs` 時使用 `buildSyntheticWordTimings` 依字元長度與標點停頓權重估算時間
+    - 將播放器 `#lm-subtitle-overlay` 與側邊欄 `#lm-transcript-list` 同步頻率提升至 80 ms
+    - 當前朗讀單字於播放器以亮藍色（`#38bdf8`）高亮，側邊欄同步高亮當前句與當前詞
+  * 通過 `npx tsc --noEmit` 與 `npm run build`（2996 ms 完成）
 
 ## 測試與驗證方法
 
@@ -41,9 +82,9 @@
   * 開啟 Chrome 的 `chrome://extensions/` 並啟用右上角開發人員模式
   * 點選載入未封裝項目，選擇 `ChromeExtension/LMaster/build/chrome-mv3-dev/`
   * 點擊工具列 LanguageMaster 圖示，確認 Popup 顯示 DEV MODE 標籤
-    - 可切換 Use Mock API 測試離線 AI 串流、模擬登入與 ASR 輪詢
+    - 可切換 Use Mock API 測試離線 AI 串流、模擬登入、ASR 輪詢與網頁翻譯
     - 可於 Settings & Site Access 分頁自訂測試 API Base URL 或清除快取
-    - 可於任意網頁點擊翻譯目前網頁驗證 `activeTab` 按需注入功能
+    - 可於任意網頁點擊翻譯目前網頁或右鍵選單驗證 `activeTab` 按需注入功能
 
   ### 正式建置與型別檢查
 

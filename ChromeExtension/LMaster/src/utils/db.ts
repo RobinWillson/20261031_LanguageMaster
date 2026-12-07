@@ -4,11 +4,18 @@
 
 import { openDB, type IDBPDatabase } from "idb"
 
+export interface WordTiming {
+  word: string
+  start: number
+  end: number
+}
+
 export interface SubtitleCue {
   start: number
   end: number
   text: string
   translation?: string
+  words?: WordTiming[]
 }
 
 export interface CachedTranscript {
