@@ -18,7 +18,7 @@ import {
   type WordTiming
 } from "~utils/db"
 import { loadMessages } from "~utils/i18n"
-import { convertChineseText } from "~utils/linguistics"
+import { convertChineseText, smartSegmentCues } from "~utils/linguistics"
 import {
   isValidNoncedEvent,
   MSG_SOURCE_ISOLATED,
@@ -91,7 +91,7 @@ function parseTimedtextBody(body: string): SubtitleCue[] {
   if (trimmed.startsWith("{")) {
     try {
       const json = JSON.parse(trimmed)
-      return (json.events || [])
+      const raw = (json.events || [])
         .filter((e: any) => Array.isArray(e.segs))
         .map((e: any) => {
           const tStartMs = Number(e.tStartMs || 0)
@@ -130,6 +130,7 @@ function parseTimedtextBody(body: string): SubtitleCue[] {
           return { start, end, text, words }
         })
         .filter((c: SubtitleCue) => c.text.length > 0)
+      return smartSegmentCues(raw)
     } catch {
       return []
     }
@@ -164,14 +165,14 @@ function parseTimedtextBody(body: string): SubtitleCue[] {
         })
       }
     }
-    return cues
+    return smartSegmentCues(cues)
   }
 
   // XML timedtext fallback
   if (trimmed.startsWith("<")) {
     try {
       const doc = new DOMParser().parseFromString(trimmed, "text/xml")
-      return Array.from(doc.querySelectorAll("text"))
+      const raw = Array.from(doc.querySelectorAll("text"))
         .map((node) => {
           const start = parseFloat(node.getAttribute("start") || "0")
           const dur = parseFloat(node.getAttribute("dur") || "2.2")
@@ -185,6 +186,7 @@ function parseTimedtextBody(body: string): SubtitleCue[] {
           }
         })
         .filter((c) => c.text.length > 0)
+      return smartSegmentCues(raw)
     } catch {
       return []
     }
@@ -583,7 +585,7 @@ const YouTubeSidebar: React.FC = () => {
     await saveCachedTranscript({
       platform: "youtube",
       videoId,
-      lang: targetLang,
+      lang: `v2:${targetLang}`,
       cues: updated
     })
     setStatusMsg(`Ready (${updated.length} bilingual cues)`)
@@ -596,7 +598,7 @@ const YouTubeSidebar: React.FC = () => {
     setAiText("")
     setStatusMsg("Fetching subtitles...")
 
-    const cached = await getCachedTranscript("youtube", videoId, targetLang)
+    const cached = await getCachedTranscript("youtube", videoId, `v2:${targetLang}`)
     if (cached?.cues?.length) {
       setCues(cached.cues)
       const needsTrans = cached.cues.some((c) => !c.translation)
