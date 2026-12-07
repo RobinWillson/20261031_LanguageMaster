@@ -32,11 +32,27 @@
   * 建立 `src/popup.tsx`（含 `activeTab` 按需翻譯與 Dev-Mode 控制）與 `src/tabs/fix-access.tsx`
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
+  ### 2026-12-06 強化側邊欄藍色卡拉 OK 高亮與自動滾動定位
+
+  * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
+    - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
+    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
   ### 2026-12-06 修正 Plasmo CSUI `export default` 導致 React 崩潰問題
 
   * 將 `YouTubeSidebar` 與 `BilibiliSidebar` 抽離至 `src/components/`
   * 將 `src/contents/youtube-app.ts` 與 `src/contents/bilibili.ts` 改為 `.ts` 入口，避免 Plasmo 自動包裹 CSUI 並因缺少 `export default` 拋出 `Element type is invalid`
   * 加入空容器防護（`existing.childElementCount > 0`），避免異常時鎖死掛載點
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 強化側邊欄藍色卡拉 OK 高亮與自動滾動定位
+
+  * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
+    - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
+    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證，產出 `build/chrome-mv3-prod/`
 
   ### 2026-12-06 Phase 5 進階功能接通（網頁翻譯與 Live ASR / 彈幕）
@@ -89,11 +105,27 @@
     - 點擊可即時開關 `#lm-subtitle-overlay` 雙語字幕顯示並持久化狀態
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
+  ### 2026-12-06 強化側邊欄藍色卡拉 OK 高亮與自動滾動定位
+
+  * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
+    - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
+    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
   ### 2026-12-06 修正 Plasmo CSUI `export default` 導致 React 崩潰問題
 
   * 將 `YouTubeSidebar` 與 `BilibiliSidebar` 抽離至 `src/components/`
   * 將 `src/contents/youtube-app.ts` 與 `src/contents/bilibili.ts` 改為 `.ts` 入口，避免 Plasmo 自動包裹 CSUI 並因缺少 `export default` 拋出 `Element type is invalid`
   * 加入空容器防護（`existing.childElementCount > 0`），避免異常時鎖死掛載點
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 強化側邊欄藍色卡拉 OK 高亮與自動滾動定位
+
+  * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
+    - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
+    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
   ### 2026-12-06 新增獨立原生 DOM 播放器字幕開關（`#lm-control-container`）
@@ -103,6 +135,14 @@
     - 使用專屬命名 `#lm-control-container` 與 `.lm-control-bar`，不與 Subkun 的 `.custom-button` 衝突
     - 透過 `rightControls.insertBefore(container, rightControls.firstChild)` 插入播放器右下角控制列最左側
     - 獨立於 React 生命週期與 `MutationObserver` 之外，避免重新渲染迴圈
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 強化側邊欄藍色卡拉 OK 高亮與自動滾動定位
+
+  * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
+    - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
+    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
 ## 測試與驗證方法

@@ -497,6 +497,9 @@ const YouTubeSidebar: React.FC = () => {
   const [playbackTime, setPlaybackTime] = useState(0)
 
   const cuesRef = useRef<SubtitleCue[]>([])
+  const transcriptListRef = useRef<HTMLDivElement | null>(null)
+  const lastScrolledCueRef = useRef<number>(-1)
+  const pauseAutoScrollUntilRef = useRef<number>(0)
   const currentVidRef = useRef<string | null>(getVideoId())
   const asrTimerRef = useRef<number | null>(null)
   const asrPendingStartRef = useRef(false)
@@ -505,6 +508,28 @@ const YouTubeSidebar: React.FC = () => {
   useEffect(() => {
     cuesRef.current = cues
   }, [cues])
+
+  const activeCueIdx = cues.findIndex(
+    (c) => playbackTime >= c.start && playbackTime <= c.end
+  )
+
+  useEffect(() => {
+    if (tab !== "transcript" || activeCueIdx < 0) return
+    if (lastScrolledCueRef.current === activeCueIdx) return
+    if (Date.now() < pauseAutoScrollUntilRef.current) return
+
+    const listEl = transcriptListRef.current
+    if (!listEl) return
+    const cueEl = listEl.querySelector<HTMLElement>(
+      `[data-lm-cue-idx="${activeCueIdx}"]`
+    )
+    if (!cueEl) return
+
+    lastScrolledCueRef.current = activeCueIdx
+    // Offset ~76px from top (~2nd sentence block / 5th line)
+    const targetTop = Math.max(0, cueEl.offsetTop - listEl.offsetTop - 76)
+    listEl.scrollTo({ top: targetTop, behavior: "smooth" })
+  }, [activeCueIdx, tab])
 
   const translateCuesBatch = async (
     videoId: string,
@@ -947,7 +972,15 @@ const YouTubeSidebar: React.FC = () => {
       {tab === "transcript" && (
         <div
           id="lm-transcript-list"
-          style={{ maxHeight: "360px", overflowY: "auto" }}>
+          ref={transcriptListRef}
+          onWheel={() => {
+            pauseAutoScrollUntilRef.current = Date.now() + 4000
+          }}
+          style={{
+            maxHeight: "360px",
+            overflowY: "auto",
+            position: "relative"
+          }}>
           {cues.length === 0 ? (
             <p style={{ opacity: 0.7 }}>
               {i18n.statusNoCaptions ||
@@ -955,8 +988,7 @@ const YouTubeSidebar: React.FC = () => {
             </p>
           ) : (
             cues.map((cue, idx) => {
-              const isCueActive =
-                playbackTime >= cue.start && playbackTime <= cue.end
+              const isCueActive = idx === activeCueIdx
               const words =
                 cue.words && cue.words.length > 0
                   ? cue.words
@@ -965,20 +997,26 @@ const YouTubeSidebar: React.FC = () => {
               return (
                 <div
                   key={idx}
+                  data-lm-cue-idx={idx}
                   onClick={() => {
+                    pauseAutoScrollUntilRef.current = 0
                     const v = document.querySelector<HTMLVideoElement>(
                       "video.html5-main-video"
                     )
                     if (v) v.currentTime = cue.start
                   }}
                   style={{
-                    padding: "6px 4px",
+                    padding: "7px 8px",
                     borderRadius: "6px",
+                    borderLeft: isCueActive
+                      ? "3px solid #38bdf8"
+                      : "3px solid transparent",
                     background: isCueActive
-                      ? "rgba(56, 189, 248, 0.1)"
+                      ? "rgba(56, 189, 248, 0.12)"
                       : "transparent",
                     borderBottom: "1px solid rgba(128,128,128,0.15)",
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    transition: "background 0.15s ease"
                   }}>
                   <span
                     style={{ fontSize: "11px", opacity: 0.6, marginRight: 8 }}>
@@ -989,13 +1027,22 @@ const YouTubeSidebar: React.FC = () => {
                       ? words.map((w, wIdx) => {
                           const isWordActive =
                             playbackTime >= w.start && playbackTime < w.end
+                          const isWordSpoken = playbackTime >= w.end
                           return (
                             <span
                               key={wIdx}
                               style={
                                 isWordActive
-                                  ? { color: "#0284c7", fontWeight: 700 }
-                                  : undefined
+                                  ? {
+                                      color: "#0284c7",
+                                      background: "rgba(56, 189, 248, 0.22)",
+                                      borderRadius: "3px",
+                                      padding: "0 2px",
+                                      fontWeight: 700
+                                    }
+                                  : {
+                                      opacity: isWordSpoken ? 1 : 0.68
+                                    }
                               }>
                               {wIdx < words.length - 1 ? `${w.word} ` : w.word}
                             </span>
