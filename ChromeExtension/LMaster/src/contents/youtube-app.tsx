@@ -520,14 +520,17 @@ const YouTubeSidebar: React.FC = () => {
 
     const listEl = transcriptListRef.current
     if (!listEl) return
-    const cueEl = listEl.querySelector<HTMLElement>(
-      `[data-lm-cue-idx="${activeCueIdx}"]`
+
+    const anchorIdx = Math.max(0, activeCueIdx - 1)
+    const anchorEl = listEl.querySelector<HTMLElement>(
+      `[data-lm-cue-idx="${anchorIdx}"]`
     )
-    if (!cueEl) return
+    if (!anchorEl) return
 
     lastScrolledCueRef.current = activeCueIdx
-    // Offset ~76px from top (~2nd sentence block / 5th line)
-    const targetTop = Math.max(0, cueEl.offsetTop - listEl.offsetTop - 76)
+    const listRect = listEl.getBoundingClientRect()
+    const anchorRect = anchorEl.getBoundingClientRect()
+    const targetTop = Math.max(0, listEl.scrollTop + (anchorRect.top - listRect.top))
     listEl.scrollTo({ top: targetTop, behavior: "smooth" })
   }, [activeCueIdx, tab])
 

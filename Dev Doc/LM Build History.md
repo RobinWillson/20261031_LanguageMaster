@@ -36,7 +36,7 @@
 
   * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
     - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
-    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 新增 `transcriptListRef` 自動平滑滾動，直接以 `data-lm-cue-idx="activeCueIdx - 1"` 對齊容器頂部，確保當前播放句固定位於第二個區塊
     - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
@@ -51,7 +51,7 @@
 
   * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
     - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
-    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 新增 `transcriptListRef` 自動平滑滾動，直接以 `data-lm-cue-idx="activeCueIdx - 1"` 對齊容器頂部，確保當前播放句固定位於第二個區塊
     - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證，產出 `build/chrome-mv3-prod/`
 
@@ -109,7 +109,7 @@
 
   * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
     - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
-    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 新增 `transcriptListRef` 自動平滑滾動，直接以 `data-lm-cue-idx="activeCueIdx - 1"` 對齊容器頂部，確保當前播放句固定位於第二個區塊
     - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
@@ -124,7 +124,7 @@
 
   * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
     - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
-    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 新增 `transcriptListRef` 自動平滑滾動，直接以 `data-lm-cue-idx="activeCueIdx - 1"` 對齊容器頂部，確保當前播放句固定位於第二個區塊
     - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
@@ -141,7 +141,7 @@
 
   * 更新 `src/contents/youtube-app.tsx` 側邊欄 `#lm-transcript-list` 視覺與捲動行為
     - 當前播放句加上藍色左側邊條（`#38bdf8`）與淡藍底色，當前朗讀單字以藍色粗體與亮藍底色標記
-    - 新增 `transcriptListRef` 自動平滑滾動，將當前播放句定位於頂部下移 `76px` 處（約第二個句子區塊／第五行位置）
+    - 新增 `transcriptListRef` 自動平滑滾動，直接以 `data-lm-cue-idx="activeCueIdx - 1"` 對齊容器頂部，確保當前播放句固定位於第二個區塊
     - 偵測使用者滾輪滑動（`onWheel`）時暫停自動滾動 4 秒，避免干擾手動閱讀
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
