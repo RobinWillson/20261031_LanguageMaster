@@ -30,6 +30,13 @@
   * 建立 `assets/main/youtube-main-hooks.js` 攔截 timedtext、live_chat 與 MediaSource 音訊
   * 建立 `src/contents/youtube-app.tsx`、`src/contents/bilibili.tsx` 與 `src/contents/ask-ai-paste.ts`
   * 建立 `src/popup.tsx`（含 `activeTab` 按需翻譯與 Dev-Mode 控制）與 `src/tabs/fix-access.tsx`
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 修正 Plasmo CSUI `export default` 導致 React 崩潰問題
+
+  * 將 `YouTubeSidebar` 與 `BilibiliSidebar` 抽離至 `src/components/`
+  * 將 `src/contents/youtube-app.ts` 與 `src/contents/bilibili.ts` 改為 `.ts` 入口，避免 Plasmo 自動包裹 CSUI 並因缺少 `export default` 拋出 `Element type is invalid`
+  * 加入空容器防護（`existing.childElementCount > 0`），避免異常時鎖死掛載點
   * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證，產出 `build/chrome-mv3-prod/`
 
   ### 2026-12-06 Phase 5 進階功能接通（網頁翻譯與 Live ASR / 彈幕）
@@ -73,6 +80,30 @@
     - 將播放器 `#lm-subtitle-overlay` 與側邊欄 `#lm-transcript-list` 同步頻率提升至 80 ms
     - 當前朗讀單字於播放器以亮藍色（`#38bdf8`）高亮，側邊欄同步高亮當前句與當前詞
   * 通過 `npx tsc --noEmit` 與 `npm run build`（2996 ms 完成）
+
+  ### 2026-12-06 新增 YouTube 播放器下方雙語字幕開關按鈕
+
+  * 於 `src/utils/storage.ts` 新增 `showSubtitleOverlay` 設定欄位（預設為 `true`）
+  * 於 `src/contents/youtube-app.tsx` 在 `.ytp-right-controls` 插入 `#lm-cc-toggle-btn`（`LM` 膠囊開關）
+    - 插入於 YouTube 原生 CC 按鈕旁，不覆蓋或移除任何既有播放器按鈕
+    - 點擊可即時開關 `#lm-subtitle-overlay` 雙語字幕顯示並持久化狀態
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 修正 Plasmo CSUI `export default` 導致 React 崩潰問題
+
+  * 將 `YouTubeSidebar` 與 `BilibiliSidebar` 抽離至 `src/components/`
+  * 將 `src/contents/youtube-app.ts` 與 `src/contents/bilibili.ts` 改為 `.ts` 入口，避免 Plasmo 自動包裹 CSUI 並因缺少 `export default` 拋出 `Element type is invalid`
+  * 加入空容器防護（`existing.childElementCount > 0`），避免異常時鎖死掛載點
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
+
+  ### 2026-12-06 新增獨立原生 DOM 播放器字幕開關（`#lm-control-container`）
+
+  * 於 `src/utils/storage.ts` 新增 `showSubtitleOverlay` 設定欄位（預設為 `true`）
+  * 於 `src/contents/youtube-app.tsx` 模組層級實作獨立的 `mountLmControlBar()`
+    - 使用專屬命名 `#lm-control-container` 與 `.lm-control-bar`，不與 Subkun 的 `.custom-button` 衝突
+    - 透過 `rightControls.insertBefore(container, rightControls.firstChild)` 插入播放器右下角控制列最左側
+    - 獨立於 React 生命週期與 `MutationObserver` 之外，避免重新渲染迴圈
+  * 通過 `npx tsc --noEmit` 與 `npm run build` 驗證
 
 ## 測試與驗證方法
 

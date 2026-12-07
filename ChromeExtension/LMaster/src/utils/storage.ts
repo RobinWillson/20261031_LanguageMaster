@@ -20,6 +20,7 @@ export interface LmAuthState {
 export interface LmSettings {
   targetLang: string
   bilingualMode: boolean
+  showSubtitleOverlay: boolean
   showFurigana: boolean
   showPinyin: boolean
   convertChinese: "none" | "s2t" | "t2s"
@@ -42,6 +43,7 @@ export interface LmAsrJob {
 export const DEFAULT_SETTINGS: LmSettings = {
   targetLang: "zh-TW",
   bilingualMode: true,
+  showSubtitleOverlay: true,
   showFurigana: true,
   showPinyin: false,
   convertChinese: "none",

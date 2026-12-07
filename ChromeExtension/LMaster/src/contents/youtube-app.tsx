@@ -24,7 +24,7 @@ import {
   MSG_SOURCE_ISOLATED,
   MSG_SOURCE_MAIN
 } from "~utils/messaging"
-import { getSettings, type LmSettings } from "~utils/storage"
+import { getSettings, updateSettings, type LmSettings } from "~utils/storage"
 
 export const config: PlasmoCSConfig = {
   matches: ["https://www.youtube.com/*"],
@@ -327,6 +327,76 @@ function applyThemeTokens(themeMode: LmSettings["themeMode"]): void {
   }
 }
 
+let lmShowSubtitleOverlay = true
+
+function syncLmControlBarUI(enabled: boolean): void {
+  const bar = document.querySelector<HTMLElement>("#lm-control-container .lm-control-bar")
+  const dot = document.querySelector<HTMLElement>("#lm-control-container .lm-control-dot")
+  const container = document.getElementById("lm-control-container")
+  if (!bar || !container) return
+  container.title = enabled
+    ? "LanguageMaster 雙語字幕：開啟 (點擊關閉)"
+    : "LanguageMaster 雙語字幕：關閉 (點擊開啟)"
+  bar.style.background = enabled
+    ? "rgba(37, 99, 235, 0.9)"
+    : "rgba(100, 116, 139, 0.55)"
+  bar.style.opacity = enabled ? "1" : "0.75"
+  if (dot) {
+    dot.style.background = enabled ? "#4ade80" : "#cbd5e1"
+  }
+}
+
+function mountLmControlBar(): void {
+  const rightControls = document.querySelector(".ytp-right-controls")
+  if (!rightControls || document.getElementById("lm-control-container")) return
+
+  const container = document.createElement("div")
+  container.id = "lm-control-container"
+  container.className = "lm-control-container"
+  container.style.cssText =
+    "display:inline-flex;align-items:center;width:fit-content;height:100%;min-height:30px;pointer-events:auto;position:relative;vertical-align:top;"
+
+  const bar = document.createElement("div")
+  bar.className = "lm-control-bar"
+  bar.style.cssText =
+    "display:inline-flex;align-items:center;gap:5px;border-radius:20px;height:24px;margin:0 6px;padding:0 10px;cursor:pointer;font-family:system-ui,sans-serif;font-size:11px;font-weight:700;color:#ffffff;user-select:none;transition:background 0.15s ease;"
+
+  const dot = document.createElement("span")
+  dot.className = "lm-control-dot"
+  dot.style.cssText =
+    "width:7px;height:7px;border-radius:50%;display:inline-block;background:#4ade80;"
+
+  const label = document.createElement("span")
+  label.textContent = "LM"
+
+  bar.appendChild(dot)
+  bar.appendChild(label)
+  container.appendChild(bar)
+
+  bar.addEventListener("click", (e) => {
+    e.stopPropagation()
+    lmShowSubtitleOverlay = !lmShowSubtitleOverlay
+    syncLmControlBarUI(lmShowSubtitleOverlay)
+    updateSettings({ showSubtitleOverlay: lmShowSubtitleOverlay }).catch(() => {})
+  })
+
+  rightControls.insertBefore(container, rightControls.firstChild)
+  syncLmControlBarUI(lmShowSubtitleOverlay)
+}
+
+getSettings()
+  .then((s) => {
+    lmShowSubtitleOverlay = s.showSubtitleOverlay !== false
+    syncLmControlBarUI(lmShowSubtitleOverlay)
+  })
+  .catch(() => {})
+
+window.addEventListener("yt-navigate-finish", () => {
+  setTimeout(mountLmControlBar, 400)
+})
+window.setInterval(mountLmControlBar, 1500)
+mountLmControlBar()
+
 function renderSubtitleOverlay(
   cue: SubtitleCue | null,
   currentTime: number
@@ -335,7 +405,7 @@ function renderSubtitleOverlay(
   if (!player) return
 
   let overlay = document.getElementById("lm-subtitle-overlay")
-  if (!cue) {
+  if (!lmShowSubtitleOverlay || !cue) {
     if (overlay) overlay.style.display = "none"
     return
   }
